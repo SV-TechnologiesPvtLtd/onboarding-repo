@@ -1,0 +1,456 @@
+# CodeGraph Guide
+
+A beginner-friendly guide to understanding CodeGraph and using it with **Antigravity AI Agent** in the Monday Ride Admin project.
+
+---
+
+## Table of Contents
+
+1. [What is CodeGraph?](#1-what-is-codegraph)
+2. [Understanding CodeGraph Indexing Output](#2-understanding-codegraph-indexing-output)
+3. [What are Nodes and Edges?](#3-what-are-nodes-and-edges)
+4. [Why is CodeGraph Useful with Antigravity?](#4-why-is-codegraph-useful-with-antigravity)
+5. [Understanding Unresolved References](#5-understanding-unresolved-references)
+6. [Commands Worth Learning](#6-commands-worth-learning)
+7. [Practical Examples for Monday Ride](#7-practical-examples-for-monday-ride)
+8. [CodeGraph vs Git](#8-codegraph-vs-git)
+9. [Recommended Learning Path](#9-recommended-learning-path)
+10. [Useful Resources](#10-useful-resources)
+
+---
+
+## 1. What is CodeGraph?
+
+**CodeGraph is a tool that analyzes your codebase and builds a graph of relationships between different parts of your code.**
+
+When an AI agent works on an existing project, it needs to understand how different parts of the application are connected.
+
+For example:
+
+- Which component uses which component?
+- Which API endpoint is connected to which ViewModel?
+- Where is a function defined?
+- Which files depend on a particular type?
+- If a function changes, what other files might be affected?
+
+CodeGraph helps map these relationships.
+
+Think of it as a **map of your entire codebase**.
+
+### Without CodeGraph vs With CodeGraph
+
+#### Without CodeGraph
+
+The AI agent may need to inspect multiple files and manually trace their relationships.
+
+```text
+LoginView.tsx
+
+useLoginViewModel.ts
+
+authApi.ts
+```
+
+#### With CodeGraph
+
+The graph records relationships between code elements so the agent can navigate relevant dependencies more efficiently.
+
+```text
+LoginView.tsx
+      |
+      v
+useLoginViewModel.ts
+      |
+      v
+authApi.ts
+```
+
+The goal is to help the AI agent understand how different code elements interact rather than treating every file as an isolated piece of code.
+
+---
+
+## 2. Understanding CodeGraph Indexing Output
+
+When running:
+
+```bash
+git push
+```
+
+The terminal may automatically trigger CodeGraph synchronization before pushing changes.
+
+Example output:
+
+```text
+Re-indexing CodeGraph before push...
+┌  Syncing CodeGraph
+│
+│  ◆ Scanning files
+│  ◆ Parsing code — done
+│  ◆ Resolving refs — done
+│  ◆ Linking dynamic dispatch — done
+│
+◆  Synced 6 changed files
+│
+●  Modified: 6 — 165 nodes in 315ms
+│
+●  Resolved 5 pending references (1 unresolved)
+│
+└  Done
+```
+
+### Understanding each output
+
+| Terminal Output | Meaning |
+|---|---|
+| Re-indexing CodeGraph | Updating the code relationship index before pushing |
+| Scanning files | Detecting changed files |
+| Parsing code | Reading and understanding the code structure |
+| Resolving refs | Connecting references to their definitions |
+| Linking dynamic dispatch | Identifying relationships involving dynamically resolved calls |
+| Synced 6 changed files | Six changed files were synchronized |
+| 165 nodes | 165 code elements were represented or updated |
+| 315ms | Processing took 315 milliseconds |
+| 5 pending references | Five previously unresolved references were resolved |
+| 1 unresolved | One reference still couldn't be resolved |
+
+**Important:** 165 nodes does not mean 165 files.
+
+A node could represent:
+
+- A function
+- A class
+- A method
+- A variable
+- A React component
+- An interface or type
+- Another code element
+
+---
+
+## 3. What are Nodes and Edges?
+
+These are two important concepts when understanding CodeGraph.
+
+### Node
+
+A node represents an individual code element.
+
+Examples:
+
+- `LoginView.tsx`
+- `useLoginViewModel.ts`
+- `authApi.ts`
+- `handleLogin()`
+- `LoginResponse`
+
+### Edge
+
+An edge represents a relationship between two code elements.
+
+For example, consider the login architecture:
+
+```text
+LoginView.tsx
+      |
+      | calls
+      v
+useLoginViewModel.ts
+      |
+      | calls
+      v
+authApi.ts
+      |
+      | sends request to
+      v
+Backend Login API
+```
+
+In this example:
+
+- `LoginView.tsx` is a node.
+- `useLoginViewModel.ts` is a node.
+- `authApi.ts` is a node.
+- The connections between them are edges.
+
+A graph can also represent more complicated relationships, such as:
+
+- Shared types
+- Imports
+- Function calls
+- Component dependencies
+- References between files
+
+---
+
+## 4. Why is CodeGraph Useful with Antigravity?
+
+Imagine asking Antigravity:
+
+> I want to modify the login API response handling. Please update the login flow.
+
+Without a code graph, the agent might need to search through the project to discover:
+
+1. Where the login API is defined.
+2. Which ViewModel calls it.
+3. Which component uses that ViewModel.
+4. Where the login response type is declared.
+5. Which other components depend on the same type.
+
+With CodeGraph, the agent can use indexed relationships to navigate these dependencies more efficiently.
+
+### Common use cases
+
+| Your Task | What CodeGraph Can Help Discover |
+|---|---|
+| Understand login flow | Related components, functions and API calls |
+| Change an API response type | References and affected code |
+| Refactor a ViewModel | Its callers and dependencies |
+| Find unused functions | References and potential dead code |
+| Debug a feature | Call relationships across files |
+| Modify shared components | Other components that depend on them |
+
+**Note:** CodeGraph complements Antigravity's normal file-reading and terminal tools. It does not replace them.
+
+---
+
+## 5. Understanding Unresolved References
+
+Your terminal output says:
+
+```text
+Resolved 5 pending references (1 unresolved)
+```
+
+This isn't necessarily an error.
+
+It means five references were successfully connected, while one could not be resolved.
+
+### Possible reasons
+
+- A function or variable is dynamically referenced.
+- An import path cannot be resolved.
+- A library function is external to the indexed project.
+- The parser cannot understand a particular code pattern.
+- A reference points to code that isn't indexed.
+
+### Should you worry?
+
+Not immediately. Your indexing process completed successfully.
+
+However, if Antigravity cannot trace a particular function or dependency, investigate the unresolved reference.
+
+**Remember:** One unresolved reference doesn't automatically mean your application has a broken import or TypeScript error.
+
+---
+
+## 6. Commands Worth Learning
+
+CodeGraph commands may differ depending on the installed CLI version.
+
+First, check the available commands and version:
+
+```bash
+codegraph --help
+
+codegraph --version
+```
+
+### Commonly documented CodeGraph commands
+
+| Command | Purpose |
+|---|---|
+| `codegraph status` | Check index status |
+| `codegraph index` | Index your project |
+| `codegraph find LoginViewModel` | Find a symbol |
+| `codegraph def LoginViewModel` | Find its definition |
+| `codegraph refs LoginViewModel` | Find references |
+| `codegraph callers handleLogin` | Find functions calling it |
+| `codegraph callees handleLogin` | Find functions it calls |
+| `codegraph impact LoginViewModel` | Understand the impact of changing it |
+
+> **Note:** These commands are examples from a CodeGraph CLI implementation. Verify their availability using your installed version's `--help` output before running them.
+
+---
+
+## 7. Practical Examples for Monday Ride
+
+Here are some practical prompts to use with Antigravity.
+
+### Example 1: Understand an Existing Feature
+
+**Objective:** Understand the complete authentication flow without modifying any files.
+
+Prompt:
+
+```text
+Use CodeGraph to understand the complete authentication flow.
+
+Trace the relationships between:
+- LoginView
+- LoginViewModel
+- Auth API
+- RTK Query
+- Authentication types
+
+Explain the flow without modifying any files.
+```
+
+### Example 2: Before Modifying an API
+
+**Objective:** Understand the dependencies before changing an API.
+
+Prompt:
+
+```text
+Use CodeGraph to inspect the inviteUser mutation.
+
+Find:
+- Its definition
+- All references
+- Its ViewModel callers
+- Components consuming its response
+- Related TypeScript interfaces
+
+Before making changes, explain which files will be affected.
+```
+
+### Example 3: Before Refactoring
+
+**Objective:** Identify the impact of modifying a shared type.
+
+Prompt:
+
+```text
+I want to refactor the Staff management feature.
+
+Use CodeGraph to analyze the dependencies and
+potential impact of changing the Staff type.
+
+Identify affected components, API endpoints,
+ViewModels and other references.
+
+Do not modify files yet.
+```
+
+### Example 4: Debugging
+
+**Objective:** Trace an issue across different application layers.
+
+Prompt:
+
+```text
+Use CodeGraph to trace why the invitation response
+is not updating the staff list.
+
+Follow the flow from the invite API mutation
+to the staff list query and identify possible issues.
+
+Do not modify any files until you explain
+the root cause and proposed solution.
+```
+
+---
+
+## 8. CodeGraph vs Git
+
+CodeGraph and Git serve different purposes.
+
+| Git | CodeGraph |
+|---|---|
+| Tracks code changes | Maps code relationships |
+| Manages commits | Indexes code elements |
+| Manages branches | Tracks dependencies |
+| Pushes code to remote | Helps AI navigate code |
+| Handles version history | Helps analyze code impact |
+
+### Why does CodeGraph run during `git push`?
+
+In the Monday Ride Admin project, the terminal displays:
+
+```text
+Re-indexing CodeGraph before push...
+```
+
+This suggests that a Git hook or integrated push workflow triggers CodeGraph synchronization before pushing.
+
+The process is likely:
+
+```text
+Developer runs git push
+          |
+          v
+Git push workflow
+          |
+          v
+CodeGraph synchronization
+          |
+          v
+Scan changed files
+          |
+          v
+Parse code and resolve references
+          |
+          v
+Update code graph
+          |
+          v
+Continue Git push
+```
+
+CodeGraph does not replace Git. It provides additional code intelligence.
+
+---
+
+## 9. Recommended Learning Path
+
+For React + RTK Query + MVVM development, learn these concepts in the following order.
+
+### 1. Code Indexing
+
+Understand how project files become indexed.
+
+### 2. Nodes and Edges
+
+Understand functions, components, types and their relationships.
+
+### 3. References
+
+Learn how to find where a function, type or component is being used.
+
+### 4. Call Hierarchy
+
+Understand which functions call other functions and which functions they call.
+
+### 5. Impact Analysis
+
+Understand what could break when you modify existing code.
+
+### 6. Antigravity + CodeGraph
+
+Learn how to instruct your AI agent to inspect dependencies before making changes.
+
+---
+
+## 10. Useful Resources
+
+- [CodeGraph GitHub Repository](https://github.com/) — Find the relevant repository and documentation for your installed CodeGraph implementation.
+- [CodeGraph CLI Documentation](https://github.com/) — Refer to the CLI documentation for supported commands and usage.
+
+---
+
+## Final Takeaway
+
+CodeGraph helps an AI coding agent understand the structure and relationships of an existing codebase.
+
+For the Monday Ride Admin project, use it especially before:
+
+- Modifying existing API integrations.
+- Changing shared TypeScript interfaces.
+- Refactoring ViewModels.
+- Updating shared components.
+- Debugging issues that involve multiple files.
+
+**Best practice:** Ask Antigravity to inspect the relevant code relationships and explain the potential impact before making significant changes.
+
+This helps reduce unnecessary file modifications and makes AI-assisted development more predictable.
